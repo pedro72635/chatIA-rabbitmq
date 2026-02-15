@@ -1,0 +1,32 @@
+# Visual Studio
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+
+# Build results
+[Bb]in/
+[Oo]bj/
+*.lock.json
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# VS Code
+.vscode/
+
+# MacOS
+.DS_Store
+
+# MAUI / Mobile
+*.apk
+*.aab
+*.ipa
+
+# Logs
+*.log

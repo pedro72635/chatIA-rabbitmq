@@ -1,0 +1,221 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:viewmodels="clr-namespace:ChatLLM.Maui.ViewModels"
+             x:Class="ChatLLM.Maui.Views.ConfigurationPage"
+             x:DataType="viewmodels:ConfigurationViewModel"
+             BackgroundColor="#0A0A0A">
+
+    <ScrollView>
+        <StackLayout Padding="16" Spacing="20">
+            
+            <!-- Header -->
+            <Label Text=" Configuración" 
+                   FontSize="28" 
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   Margin="0,8,0,16"/>
+
+            <!-- Sección RabbitMQ -->
+            <Border BackgroundColor="#1A1A1A"
+                    StrokeThickness="0"
+                    Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16"/>
+                </Border.StrokeShape>
+                <StackLayout Spacing="12">
+                    <Label Text=" RabbitMQ" 
+                           FontSize="20" 
+                           FontAttributes="Bold"
+                           TextColor="White"/>
+                    
+                    <Entry Placeholder="Host" 
+                           Text="{Binding RabbitMQConfig.Host}"
+                           PlaceholderColor="#666"
+                           TextColor="White"
+                           BackgroundColor="#262626"/>
+                    
+                    <Entry Placeholder="Puerto" 
+                           Text="{Binding RabbitMQConfig.Port}"
+                           Keyboard="Numeric"
+                           PlaceholderColor="#666"
+                           TextColor="White"
+                           BackgroundColor="#262626"/>
+                    
+                    <Entry Placeholder="Usuario" 
+                           Text="{Binding RabbitMQConfig.Username}"
+                           PlaceholderColor="#666"
+                           TextColor="White"
+                           BackgroundColor="#262626"/>
+                    
+                    <Entry Placeholder="Contraseña" 
+                           Text="{Binding RabbitMQConfig.Password}"
+                           IsPassword="True"
+                           PlaceholderColor="#666"
+                           TextColor="White"
+                           BackgroundColor="#262626"/>
+                    
+                    <Entry Placeholder="Mi Cola" 
+                           Text="{Binding RabbitMQConfig.MyQueue}"
+                           PlaceholderColor="#666"
+                           TextColor="White"
+                           BackgroundColor="#262626"/>
+                    
+                    <Label Text="{Binding ConnectionStatus}"  
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           Margin="0,8,0,0">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsConnected}" Value="True">
+                                <Setter Property="TextColor" Value="#4CAF50"/>
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsConnected}" Value="False">
+                                <Setter Property="TextColor" Value="#F44336"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    
+                    <Button Text="Probar Conexión"
+                            Command="{Binding TestRabbitMQConnectionCommand}"
+                            BackgroundColor="#0095F6"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="44"/>
+                </StackLayout>
+            </Border>
+
+            <!-- Sección LLM -->
+            <Border BackgroundColor="#1A1A1A"
+                    StrokeThickness="0"
+                    Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16"/>
+                </Border.StrokeShape>
+                <StackLayout Spacing="12">
+                    <Label Text=" Modelo LLM" 
+                           FontSize="20" 
+                           FontAttributes="Bold"
+                           TextColor="White"/>
+                    
+                    <Label Text="{Binding LoadedModelName, StringFormat='Modelo cargado: {0}'}" 
+                           FontSize="13"
+                           TextColor="#4CAF50"
+                           Margin="0,0,0,8"/>
+                    
+                    <!-- Modelos descargados -->
+                    <Label Text="Modelos Descargados:" 
+                           FontSize="14" 
+                           TextColor="#B0B0B0"/>
+                    
+                    <Picker ItemsSource="{Binding AvailableModels}"
+                            SelectedItem="{Binding SelectedModel}"
+                            Title="Seleccionar modelo"
+                            TextColor="White"
+                            TitleColor="#666"
+                            BackgroundColor="#262626"/>
+                    
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0"
+                                Text="Refrescar"
+                                Command="{Binding RefreshModelsCommand}"
+                                BackgroundColor="#424242"
+                                TextColor="White"
+                                CornerRadius="12"
+                                Padding="0"
+                                FontSize="12"
+                                HeightRequest="44"/>
+                        
+                        <Button Grid.Column="1"
+                                Text="Cargar"
+                                Command="{Binding LoadModelCommand}"
+                                BackgroundColor="#0095F6"
+                                TextColor="White"
+                                CornerRadius="12"
+                                Padding="0"
+                                FontSize="12"
+                                HeightRequest="44"/>
+
+                        <Button Grid.Column="2"
+                                Text="Liberar"
+                                Command="{Binding UnloadModelCommand}"
+                                BackgroundColor="#D32F2F"
+                                TextColor="White"
+                                CornerRadius="12"
+                                Padding="0"
+                                FontSize="12"
+                                HeightRequest="44"/>
+                    </Grid>
+                    
+                    <!-- Descargar modelos -->
+                    <Label Text="Descargar Modelo:" 
+                           FontSize="14" 
+                           TextColor="#B0B0B0"
+                           Margin="0,16,0,0"/>
+                    
+                    <Picker ItemsSource="{Binding PopularModels}"
+                            SelectedItem="{Binding SelectedPopularModel}"
+                            Title="Modelos populares"
+                            TextColor="White"
+                            TitleColor="#666"
+                            BackgroundColor="#262626"/>
+                    
+                    <ProgressBar Progress="{Binding DownloadProgress}"
+                                 IsVisible="{Binding IsDownloading}"
+                                 ProgressColor="#0095F6"
+                                 HeightRequest="4"/>
+                    
+                    <Button Text="Descargar Modelo"
+                            Command="{Binding DownloadModelCommand}"
+                            BackgroundColor="#4CAF50"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="44"
+                            IsEnabled="{Binding IsDownloading, Converter={StaticResource InvertedBoolConverter}}"/>
+                    
+                    <!-- Grid para otros ajustes -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <!-- Max Tokens -->
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Label Text="Max Tokens" TextColor="#B0B0B0" FontSize="12"/>
+                            <Entry Text="{Binding LlmConfig.MaxTokens}"
+                                   Keyboard="Numeric"
+                                   BackgroundColor="#262626"
+                                   TextColor="White"/>
+                        </VerticalStackLayout>
+                        
+                        <!-- Temperatura -->
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="Temperatura" TextColor="#B0B0B0" FontSize="12"/>
+                            <Entry Text="{Binding LlmConfig.Temperature}"
+                                   Keyboard="Numeric"
+                                   BackgroundColor="#262626"
+                                   TextColor="White"/>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- System Prompt -->
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="System Prompt (Rol y Tema)" TextColor="#B0B0B0" FontSize="12"/>
+                        <Editor Text="{Binding LlmConfig.SystemPrompt}"
+                                HeightRequest="100"
+                                BackgroundColor="#262626"
+                                TextColor="White"
+                                Placeholder="Ej: Eres un experto en IA a favor del progreso..."/>
+                    </VerticalStackLayout>
+                </StackLayout>
+            </Border>
+
+            <!-- Botón Guardar -->
+            <Button Text=" Guardar Configuración"
+                    Command="{Binding SaveConfigurationCommand}"
+                    BackgroundColor="#4CAF50"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    HeightRequest="52"
+                    Margin="0,8,0,16"/>
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,168 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ChatLLM.Maui.ViewModels"
+             xmlns:models="clr-namespace:ChatLLM.Maui.Models"
+             x:Class="ChatLLM.Maui.Views.ChatPage"
+             x:DataType="viewmodels:ChatViewModel">
+    
+    <Grid RowDefinitions="Auto,*,Auto" Padding="0">
+        <!-- Fondo con AspectFill para evitar distorsión -->
+        <Image Grid.RowSpan="3" 
+               Source="fondo.jpg" 
+               Aspect="AspectFill"
+               HorizontalOptions="Fill"
+               VerticalOptions="Fill"/>
+        
+        <!-- Header estilo Stardew Valley (Madera) -->
+        <Border Grid.Row="0" 
+                BackgroundColor="#D2691E"
+                Stroke="#5C3317"
+                StrokeThickness="3"
+                Padding="16,12"
+                Margin="0,0,0,0">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <Label Text="💬 Chat LLM" 
+                       FontSize="26" 
+                       FontFamily="StardewFont"
+                       FontAttributes="Bold"
+                       TextColor="#5C3317" 
+                       VerticalOptions="Center"/>
+                
+                <Button Grid.Column="1"
+                        Text="{Binding IsTTSEnabled, Converter={StaticResource TTSIconConverter}}"
+                        Command="{Binding ToggleTTSCommand}"
+                        BackgroundColor="#FFA500"
+                        BorderColor="#5C3317"
+                        BorderWidth="2"
+                        TextColor="#5C3317"
+                        FontFamily="StardewFont"
+                        FontSize="24"
+                        Padding="8,0"
+                        Margin="0,0,8,0"
+                        CornerRadius="4"/>
+                
+                <Button Grid.Column="2"
+                        Text="LIMPIAR"
+                        Command="{Binding ClearMessagesCommand}"
+                        BackgroundColor="#D32F2F"
+                        BorderColor="#5C3317"
+                        BorderWidth="2"
+                        TextColor="White"
+                        FontFamily="StardewFont"
+                        FontSize="16"
+                        CornerRadius="4"
+                        Padding="12,0"
+                        HeightRequest="40"/>
+            </Grid>
+        </Border>
+
+        <!-- Lista de mensajes -->
+        <CollectionView Grid.Row="1" 
+                        x:Name="MessagesCollectionView"
+                        ItemsSource="{Binding Messages}"
+                        Margin="0"
+                        BackgroundColor="Transparent">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <Grid Padding="16,8">
+                        <!-- Mensaje Local (derecha, madera clara) -->
+                        <Border IsVisible="{Binding IsLocalMessage}"
+                                BackgroundColor="#DEB887" 
+                                Stroke="#8B4513"
+                                StrokeThickness="3"
+                                Padding="12"
+                                Margin="60,0,0,0"
+                                HorizontalOptions="End">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12,12,0,12"/>
+                            </Border.StrokeShape>
+                            <StackLayout Spacing="4">
+                                <Label Text="{Binding Content}" 
+                                       TextColor="#4A2F1D"
+                                       FontFamily="StardewFont"
+                                       FontSize="22"
+                                       LineBreakMode="WordWrap"/>
+                                <Label Text="{Binding DisplayTime}" 
+                                       TextColor="#8B4513"
+                                       FontFamily="StardewFont"
+                                       FontSize="14"
+                                       HorizontalOptions="End"/>
+                            </StackLayout>
+                        </Border>
+
+                        <!-- Mensaje Remoto (izquierda, papel blanco/crema) -->
+                        <Border IsVisible="{Binding IsLocalMessage, Converter={StaticResource InvertedBoolConverter}}"
+                                BackgroundColor="#FFF8DC"
+                                Stroke="#8B4513"
+                                StrokeThickness="3"
+                                Padding="12"
+                                Margin="0,0,60,0"
+                                HorizontalOptions="Start">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12,12,12,0"/>
+                            </Border.StrokeShape>
+                            <StackLayout Spacing="4">
+                                <Label Text="{Binding Content}" 
+                                       TextColor="#4A2F1D"
+                                       FontFamily="StardewFont"
+                                       FontSize="22"
+                                       LineBreakMode="WordWrap"/>
+                                <Label Text="{Binding DisplayTime}" 
+                                       TextColor="#8B4513"
+                                       FontFamily="StardewFont"
+                                       FontSize="14"
+                                       HorizontalOptions="Start"/>
+                            </StackLayout>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Controles inferiores (Panel de Madera) -->
+        <Border Grid.Row="2" 
+                BackgroundColor="#D2691E"
+                Stroke="#5C3317"
+                StrokeThickness="3"
+                Padding="16"
+                Margin="0,-3,0,0"> 
+            <StackLayout Spacing="12">
+                <!-- Selector de modo -->
+                <Border BackgroundColor="#FFE4B5"
+                        Stroke="#8B4513"
+                        StrokeThickness="2"
+                        Padding="12,8">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8"/>
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                            <CheckBox IsChecked="{Binding ShouldInitiateConversation}"
+                                      Color="#5C3317"
+                                      VerticalOptions="Center"/>
+                            <Label Text="Iniciar conversación"
+                                   TextColor="#5C3317"
+                                   FontFamily="StardewFont"
+                                   FontSize="18"
+                                   VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
+                        
+                        <Button Grid.Column="1"
+                                Text="{Binding StartButtonText}"
+                                Command="{Binding ToggleChatCommand}"
+                                BackgroundColor="#008000"
+                                BorderColor="#5C3317"
+                                BorderWidth="2"
+                                TextColor="White"
+                                FontFamily="StardewFont"
+                                FontSize="18"
+                                CornerRadius="8"
+                                Padding="20,0"
+                                HeightRequest="44"/>
+                    </Grid>
+                </Border>
+            </StackLayout>
+        </Border>
+    </Grid>
+</ContentPage>
